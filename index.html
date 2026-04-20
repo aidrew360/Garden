@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Paw & Peak — Dog-Friendly Trails near Bend, OR</title>
+  <style>
+    :root {
+      --bg:        #0c0f14;
+      --surface:   #141820;
+      --card:      #1a2030;
+      --border:    #242d3d;
+      --accent:    #34d399;
+      --accent-dim:#1a4a36;
+      --accent2:   #60a5fa;
+      --accent2-dim:#1a2f50;
+      --warn:      #fbbf24;
+      --warn-dim:  #3d2e0a;
+      --text:      #e2e8f0;
+      --muted:     #7a8ba8;
+      --radius:    14px;
+      --radius-sm: 8px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── HEADER ── */
+    header {
+      background: linear-gradient(135deg, #0c1520 0%, #0f1e14 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+    }
+
+    .header-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 24px 0 20px;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 6px;
+    }
+
+    .logo {
+      width: 44px;
+      height: 44px;
+      background: var(--accent-dim);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      border: 1px solid #2a6647;
+    }
+
+    h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      color: #fff;
+    }
+
+    h1 span {
+      color: var(--accent);
+    }
+
+    .subtitle {
+      font-size: 0.875rem;
+      color: var(--muted);
+      margin-left: 58px;
+    }
+
+    .subtitle strong {
+      color: var(--accent);
+    }
+
+    /* ── CONTROLS ── */
+    .controls {
+      max-width: 1100px;
+      margin: 28px auto 0;
+      padding: 0 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .search-bar {
+      position: relative;
+    }
+
+    .search-bar input {
+      width: 100%;
+      padding: 12px 16px 12px 44px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .search-bar input::placeholder { color: var(--muted); }
+    .search-bar input:focus { border-color: var(--accent); }
+
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      font-size: 18px;
+      pointer-events: none;
+    }
+
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .filter-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-right: 4px;
+    }
+
+    .chip {
+      padding: 7px 14px;
+      border-radius: 50px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      transition: all 0.18s;
+      user-select: none;
+    }
+
+    .chip:hover { border-color: var(--accent); color: var(--accent); }
+
+    .chip.active {
+      background: var(--accent-dim);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .chip.waterfall.active {
+      background: var(--accent2-dim);
+      border-color: var(--accent2);
+      color: var(--accent2);
+    }
+
+    .chip.waterfall:hover { border-color: var(--accent2); color: var(--accent2); }
+
+    /* sort select */
+    .sort-select {
+      margin-left: auto;
+      padding: 7px 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 50px;
+      color: var(--muted);
+      font-size: 0.82rem;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .sort-select:focus { border-color: var(--accent); }
+
+    /* ── STATS BAR ── */
+    .stats-bar {
+      max-width: 1100px;
+      margin: 18px auto 0;
+      padding: 0 24px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .stats-count {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* ── GRID ── */
+    .grid {
+      max-width: 1100px;
+      margin: 20px auto 60px;
+      padding: 0 24px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 20px;
+    }
+
+    /* ── TRAIL CARD ── */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      transition: transform 0.18s, border-color 0.18s, box-shadow 0.18s;
+      cursor: default;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      border-color: #2f4060;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+    }
+
+    /* hero area */
+    .card-hero {
+      height: 160px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card-hero-bg {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 60px;
+    }
+
+    /* unique gradient per trail using inline style */
+    .card-hero-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(26,32,48,0.95) 0%, rgba(26,32,48,0.2) 60%, transparent 100%);
+    }
+
+    .card-badges {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .badge {
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 50px;
+      letter-spacing: 0.03em;
+    }
+
+    .badge-waterfall { background: rgba(96,165,250,0.2); color: var(--accent2); border: 1px solid rgba(96,165,250,0.3); }
+    .badge-scenic    { background: rgba(52,211,153,0.15); color: var(--accent);  border: 1px solid rgba(52,211,153,0.25); }
+    .badge-easy      { background: rgba(52,211,153,0.15); color: #6ee7b7; border: 1px solid rgba(52,211,153,0.2); }
+    .badge-moderate  { background: rgba(251,191,36,0.15); color: var(--warn); border: 1px solid rgba(251,191,36,0.25); }
+
+    .dist-pill {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      background: rgba(12,15,20,0.75);
+      border: 1px solid var(--border);
+      border-radius: 50px;
+      padding: 3px 10px;
+      font-size: 0.78rem;
+      color: var(--accent);
+      font-weight: 600;
+      backdrop-filter: blur(4px);
+    }
+
+    /* body */
+    .card-body {
+      padding: 16px 18px 18px;
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 4px;
+      line-height: 1.3;
+    }
+
+    .card-location {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .card-description {
+      font-size: 0.84rem;
+      color: #94a3b8;
+      line-height: 1.55;
+      margin-bottom: 14px;
+    }
+
+    .card-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .stat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      text-align: center;
+    }
+
+    .stat-val {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text);
+      display: block;
+    }
+
+    .stat-label {
+      font-size: 0.68rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .card-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .tag {
+      font-size: 0.73rem;
+      padding: 3px 9px;
+      border-radius: 50px;
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    .tag-dog {
+      background: rgba(52,211,153,0.1);
+      color: var(--accent);
+      border-color: var(--accent-dim);
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+    }
+
+    .from-bend {
+      font-size: 0.78rem;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .from-bend span { color: var(--text); font-weight: 600; }
+
+    .map-btn {
+      font-size: 0.78rem;
+      padding: 6px 14px;
+      border-radius: 50px;
+      border: 1px solid var(--accent-dim);
+      background: var(--accent-dim);
+      color: var(--accent);
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .map-btn:hover {
+      background: var(--accent);
+      color: #0c0f14;
+    }
+
+    /* ── EMPTY STATE ── */
+    .empty {
+      text-align: center;
+      padding: 80px 24px;
+      color: var(--muted);
+      grid-column: 1 / -1;
+    }
+
+    .empty-icon { font-size: 48px; display: block; margin-bottom: 16px; }
+    .empty h2  { font-size: 1.1rem; margin-bottom: 8px; color: var(--text); }
+
+    /* ── FOOTER ── */
+    footer {
+      text-align: center;
+      padding: 24px;
+      color: var(--muted);
+      font-size: 0.78rem;
+      border-top: 1px solid var(--border);
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 600px) {
+      h1 { font-size: 1.4rem; }
+      .subtitle { margin-left: 0; margin-top: 6px; }
+      .sort-select { margin-left: 0; }
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="header-top">
+      <div class="logo">🐾</div>
+      <h1>Paw <span>&</span> Peak</h1>
+    </div>
+    <p class="subtitle">
+      Dog-friendly trails within <strong>50 miles of Bend, OR</strong> &nbsp;·&nbsp; Under 5 miles &nbsp;·&nbsp; Waterfalls &amp; scenic views
+    </p>
+  </div>
+</header>
+
+<div class="controls">
+  <div class="search-bar">
+    <span class="search-icon">🔍</span>
+    <input id="search" type="text" placeholder="Search trails by name or feature…" oninput="render()" />
+  </div>
+  <div class="filter-row">
+    <span class="filter-label">Filter:</span>
+    <div class="chip active" id="chip-all"       onclick="setFilter('all')">All Trails</div>
+    <div class="chip waterfall" id="chip-waterfall" onclick="setFilter('waterfall')">💧 Waterfall</div>
+    <div class="chip" id="chip-scenic"    onclick="setFilter('scenic')">🏔 Scenic View</div>
+    <div class="chip" id="chip-easy"      onclick="setFilter('easy')">🟢 Easy</div>
+    <div class="chip" id="chip-moderate"  onclick="setFilter('moderate')">🟡 Moderate</div>
+    <select class="sort-select" id="sort" onchange="render()">
+      <option value="distance">Sort: Nearest first</option>
+      <option value="length">Sort: Shortest first</option>
+      <option value="name">Sort: A → Z</option>
+    </select>
+  </div>
+</div>
+
+<div class="stats-bar">
+  <span id="stats-text"></span>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<footer>Trail conditions change seasonally. Always check with USFS / Oregon Parks before visiting. Keep dogs on leash where required.  &nbsp;·&nbsp;  Bend, OR 97701
+</footer>
+
+<script>
+  const TRAILS = [
+    {
+      id: 1,
+      name: "Tumalo Falls",
+      location: "Tumalo Creek, Deschutes NF",
+      fromBend: 9,
+      miles: 0.8,
+      gain: 120,
+      difficulty: "easy",
+      features: ["waterfall","scenic"],
+      tags: ["Out & Back","Paved Path to Falls","Dogs on Leash"],
+      emoji: "💦",
+      gradient: "linear-gradient(135deg,#0d2535 0%,#0f2b1e 100%)",
+      description: "One of Central Oregon's most iconic waterfalls, Tumalo Falls drops 97 feet in a single dramatic cascade. The paved path to the main overlook is quick, but the canyon scenery is unforgettable.",
+      mapQuery: "Tumalo+Falls+Bend+Oregon"
+    },
+    {
+      id: 2,
+      name: "Tumalo Falls Upper Loop",
+      location: "Tumalo Creek, Deschutes NF",
+      fromBend: 9,
+      miles: 4.8,
+      gain: 680,
+      difficulty: "moderate",
+      features: ["waterfall","scenic"],
+      tags: ["Loop","Multiple Falls","Dogs on Leash"],
+      emoji: "🌊",
+      gradient: "linear-gradient(135deg,#0a1e30 0%,#0c2420 100%)",
+      description: "Continue past the main falls to discover two more cascades—Double Falls and Happy Valley Falls—through a gorgeous old-growth canyon. Worth every step.",
+      mapQuery: "Tumalo+Falls+Trail+Bend+Oregon"
+    },
+    {
+      id: 3,
+      name: "Benham Falls",
+      location: "Deschutes River, Lava Lands",
+      fromBend: 11,
+      miles: 2.8,
+      gain: 80,
+      difficulty: "easy",
+      features: ["waterfall","scenic"],
+      tags: ["Out & Back","River Trail","Dogs on Leash","Lava Rock"],
+      emoji: "🌋",
+      gradient: "linear-gradient(135deg,#1a1410 0%,#0f1e18 100%)",
+      description: "Walk the Deschutes River through dramatic lava fields to reach Benham Falls—a powerful class IV+ rapid that churns through ancient basalt. Easy footing, big payoff.",
+      mapQuery: "Benham+Falls+Deschutes+River+Oregon"
+    },
+    {
+      id: 4,
+      name: "Paulina Falls",
+      location: "Newberry NVM, Sunriver area",
+      fromBend: 35,
+      miles: 0.5,
+      gain: 60,
+      difficulty: "easy",
+      features: ["waterfall","scenic"],
+      tags: ["Out & Back","Paved","Dogs on Leash","Volcanic"],
+      emoji: "🏞",
+      gradient: "linear-gradient(135deg,#14201a 0%,#0e1530 100%)",
+      description: "Twin streams plunge 80 feet side by side off a volcanic caldera rim into the gorge below. One of Oregon's most spectacular falls, and almost no effort required to reach the overlook.",
+      mapQuery: "Paulina+Falls+Newberry+Volcano+Oregon"
+    },
+    {
+      id: 5,
+      name: "Smith Rock — River Trail Loop",
+      location: "Smith Rock State Park, Terrebonne",
+      fromBend: 25,
+      miles: 3.8,
+      gain: 420,
+      difficulty: "moderate",
+      features: ["scenic"],
+      tags: ["Loop","Rock Formations","Dogs on Leash","River"],
+      emoji: "🧗",
+      gradient: "linear-gradient(135deg,#1e1208 0%,#1a0e18 100%)",
+      description: "Rust-colored tuff spires soar above the Crooked River in one of Oregon's most photographed landscapes. The canyon loop delivers jaw-dropping views of Monkey Face and Misery Ridge.",
+      mapQuery: "Smith+Rock+State+Park+River+Trail+Oregon"
+    },
+    {
+      id: 6,
+      name: "Todd Lake",
+      location: "Mt. Bachelor Corridor, Deschutes NF",
+      fromBend: 24,
+      miles: 1.2,
+      gain: 50,
+      difficulty: "easy",
+      features: ["scenic"],
+      tags: ["Loop","Alpine Lake","Dogs on Leash","Mt. Bachelor Views"],
+      emoji: "⛰",
+      gradient: "linear-gradient(135deg,#0a1e28 0%,#0c1e14 100%)",
+      description: "A serene alpine lake loop with direct views of Broken Top, Mt. Bachelor, and South Sister reflected in still water. One of the most rewarding easy hikes in the Cascades.",
+      mapQuery: "Todd+Lake+Trail+Mt+Bachelor+Oregon"
+    },
+    {
+      id: 7,
+      name: "Sparks Lake",
+      location: "Century Drive, Deschutes NF",
+      fromBend: 26,
+      miles: 2.0,
+      gain: 40,
+      difficulty: "easy",
+      features: ["scenic"],
+      tags: ["Out & Back","Volcanic Lake","Dogs on Leash","Wildflowers"],
+      emoji: "🌄",
+      gradient: "linear-gradient(135deg,#101c24 0%,#0e1818 100%)",
+      description: "Hike along the shores of a shallow volcanic lake with South Sister and Broken Top looming overhead. Incredibly photogenic at sunrise when the peaks mirror perfectly in the calm water.",
+      mapQuery: "Sparks+Lake+Trail+Bend+Oregon"
+    },
+    {
+      id: 8,
+      name: "Deschutes River Trail — Meadow Camp",
+      location: "Meadow Picnic Area, Bend",
+      fromBend: 7,
+      miles: 4.6,
+      gain: 200,
+      difficulty: "easy",
+      features: ["scenic"],
+      tags: ["Out & Back","River Views","Dogs on Leash","Ponderosa Forest"],
+      emoji: "🌲",
+      gradient: "linear-gradient(135deg,#0e1c10 0%,#101820 100%)",
+      description: "Follow the wild Deschutes upstream through open ponderosa pine forest past volcanic rapids and deep turquoise pools. A local favorite that feels remote but starts minutes from town.",
+      mapQuery: "Deschutes+River+Trail+Meadow+Camp+Bend+Oregon"
+    },
+    {
+      id: 9,
+      name: "Shevlin Park Canyon Loop",
+      location: "Shevlin Park, Bend",
+      fromBend: 3,
+      miles: 4.7,
+      gain: 350,
+      difficulty: "easy",
+      features: ["scenic"],
+      tags: ["Loop","Old-Growth","Dogs on Leash","Creek","Free"],
+      emoji: "🍂",
+      gradient: "linear-gradient(135deg,#121a0e 0%,#0e1414 100%)",
+      description: "Bend's backyard wilderness. Wander through ancient ponderosa forest alongside Tumalo Creek, with golden canyon walls closing in around you. Stunning fall foliage and free to access.",
+      mapQuery: "Shevlin+Park+Loop+Bend+Oregon"
+    },
+    {
+      id: 10,
+      name: "Suttle Lake Loop",
+      location: "Suttle Lake, Sisters area",
+      fromBend: 40,
+      miles: 3.3,
+      gain: 80,
+      difficulty: "easy",
+      features: ["scenic"],
+      tags: ["Loop","Lake","Dogs on Leash","Mt. Washington Views"],
+      emoji: "🏕",
+      gradient: "linear-gradient(135deg,#0c1820 0%,#101c14 100%)",
+      description: "A gentle forested loop around a Cascade lake with views of Mt. Washington and Black Butte. Perfect for dogs who love dipping in calm water at the sandy shore sections.",
+      mapQuery: "Suttle+Lake+Loop+Sisters+Oregon"
+    },
+    {
+      id: 11,
+      name: "Whychus Creek to Whychus Falls",
+      location: "Three Sisters Wilderness, Sisters",
+      fromBend: 30,
+      miles: 2.0,
+      gain: 150,
+      difficulty: "easy",
+      features: ["waterfall","scenic"],
+      tags: ["Out & Back","Waterfall","Dogs on Leash","Canyon"],
+      emoji: "🏔",
+      gradient: "linear-gradient(135deg,#0e1c1a 0%,#101424 100%)",
+      description: "A hidden gem near Sisters that drops into a cool canyon to reach Whychus Falls — a lush 40-foot cascade often missed by tourists. Shady in summer and dramatic after snowmelt.",
+      mapQuery: "Whychus+Creek+Trail+Sisters+Oregon"
+    },
+    {
+      id: 12,
+      name: "Tam McArthur Rim",
+      location: "Three Creek Lake, Sisters",
+      fromBend: 45,
+      miles: 4.5,
+      gain: 1000,
+      difficulty: "moderate",
+      features: ["scenic"],
+      tags: ["Out & Back","360° Views","Dogs on Leash","Alpine","Strenuous Finish"],
+      emoji: "🌠",
+      gradient: "linear-gradient(135deg,#0a1428 0%,#12101e 100%)",
+      description: "Earn sweeping 360° panoramas of the Three Sisters, Broken Top, and Mt. Jefferson from one of the finest viewpoints in Central Oregon. The final push is steep but absolutely worth it.",
+      mapQuery: "Tam+McArthur+Rim+Trail+Sisters+Oregon"
+    },
+  ];
+
+  let activeFilter = 'all';
+
+  function setFilter(f) {
+    activeFilter = f;
+    document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+    document.getElementById('chip-' + f).classList.add('active');
+    render();
+  }
+
+  function render() {
+    const query  = document.getElementById('search').value.toLowerCase().trim();
+    const sort   = document.getElementById('sort').value;
+
+    let list = TRAILS.filter(t => {
+      if (activeFilter === 'waterfall') return t.features.includes('waterfall');
+      if (activeFilter === 'scenic')    return t.features.includes('scenic');
+      if (activeFilter === 'easy')      return t.difficulty === 'easy';
+      if (activeFilter === 'moderate')  return t.difficulty === 'moderate';
+      return true;
+    });
+
+    if (query) {
+      list = list.filter(t =>
+        t.name.toLowerCase().includes(query) ||
+        t.location.toLowerCase().includes(query) ||
+        t.description.toLowerCase().includes(query) ||
+        t.tags.some(tag => tag.toLowerCase().includes(query)) ||
+        t.features.some(f => f.includes(query))
+      );
+    }
+
+    if (sort === 'distance') list.sort((a,b) => a.fromBend - b.fromBend);
+    if (sort === 'length')   list.sort((a,b) => a.miles - b.miles);
+    if (sort === 'name')     list.sort((a,b) => a.name.localeCompare(b.name));
+
+    const stats = document.getElementById('stats-text');
+    stats.innerHTML = `<span class="stats-count">${list.length}</span> trail${list.length !== 1 ? 's' : ''} found`;
+
+    const grid = document.getElementById('grid');
+
+    if (list.length === 0) {
+      grid.innerHTML = `
+        <div class="empty">
+          <span class="empty-icon">🐕</span>
+          <h2>No trails match your filters</h2>
+          <p>Try clearing a filter or broadening your search.</p>
+        </div>`;
+      return;
+    }
+
+    grid.innerHTML = list.map(t => {
+      const diffBadge = t.difficulty === 'easy'
+        ? `<span class="badge badge-easy">Easy</span>`
+        : `<span class="badge badge-moderate">Moderate</span>`;
+
+      const featureBadges = t.features.map(f =>
+        f === 'waterfall'
+          ? `<span class="badge badge-waterfall">💧 Waterfall</span>`
+          : `<span class="badge badge-scenic">🏔 Scenic</span>`
+      ).join('');
+
+      const tags = t.tags.map(tg =>
+        tg.startsWith('Dog') ? `<span class="tag tag-dog">🐾 ${tg}</span>`
+                              : `<span class="tag">${tg}</span>`
+      ).join('');
+
+      const mapUrl = `https://www.google.com/maps/search/?api=1&query=${t.mapQuery}`;
+
+      return `
+      <div class="card">
+        <div class="card-hero">
+          <div class="card-hero-bg" style="background:${t.gradient}">${t.emoji}</div>
+          <div class="card-hero-overlay"></div>
+          <div class="card-badges">${featureBadges}${diffBadge}</div>
+          <div class="dist-pill">${t.miles} mi</div>
+        </div>
+        <div class="card-body">
+          <div class="card-title">${t.name}</div>
+          <div class="card-location">📍 ${t.location}</div>
+          <p class="card-description">${t.description}</p>
+          <div class="card-stats">
+            <div class="stat">
+              <span class="stat-val">${t.miles}<small style="font-size:.7rem;color:var(--muted)"> mi</small></span>
+              <span class="stat-label">Length</span>
+            </div>
+            <div class="stat">
+              <span class="stat-val">${t.gain}<small style="font-size:.7rem;color:var(--muted)"> ft</small></span>
+              <span class="stat-label">Gain</span>
+            </div>
+            <div class="stat">
+              <span class="stat-val">${t.fromBend}<small style="font-size:.7rem;color:var(--muted)"> mi</small></span>
+              <span class="stat-label">From Bend</span>
+            </div>
+          </div>
+          <div class="card-tags">${tags}</div>
+          <div class="card-footer">
+            <div class="from-bend">🚗 <span>${t.fromBend} mi</span> from Bend</div>
+            <a class="map-btn" href="${mapUrl}" target="_blank" rel="noopener">Open in Maps →</a>
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  render();
+</script>
+</body>
+</html>
